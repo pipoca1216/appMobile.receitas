@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Sweet Chef - App de Receitas</title>
+    <style>
+        /* Cores - tema rosa/doce */
+        :root {
+            --cor-primaria: #d291bc;   /* Rosa claro */
+            --cor-secundaria: #f7cac9; /* Rosa pálido */
+            --cor-destaque: #955251;   /* Marrom rosado */
+            --cor-texto: #6d6875;      /* Cinza arroxeado */
+            --cor-fundo: #fff0f5;      /* Lavanda blush */
+            --cor-borda: #fadadd;      /* Rosa borda suave */
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Nunito', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body {
+            background-color: var(--cor-fundo);
+            color: var(--cor-texto);
+            line-height: 1.6;
+            overflow-x: hidden;
+            max-width: 420px;
+            margin: 0 auto;
+            min-height: 100vh;
+            position: relative;
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .container {
+            width: 90%;
+            margin: 0 auto;
+            padding: 0 15px;
+        }
+        
+        /* Cabeçalho do app */
+        .app-header {
+            background: linear-gradient(135deg, var(--cor-primaria) 0%, var(--cor-secundaria) 100%);
+            color: white;
+            padding: 25px 0;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            border-radius: 0 0 20px 20px;
+        }
+        
+        .app-title {
+            font-size: 1.6rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .app-title::before {
+            content: "🍰";
+            margin-right: 10px;
+        }
+        
+        /* Barra de pesquisa */
+        .barra-pesquisa {
+            padding: 20px 0;
+            background-color: white;
+            margin: 20px 0;
+            border-radius: 15px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+        }
+        
+        .campo-pesquisa {
+            width: 100%;
+            padding: 14px 20px;
+            border: 2px solid var(--cor-borda);
+            border-radius: 30px;
+            font-size: 1rem;
+            background-color: var(--cor-fundo);
+        }
+        
+        .campo-pesquisa:focus {
+            outline: none;
+            border-color: var(--cor-primaria);
+        }
+        
+        /* Categorias */
+        .categorias {
+            padding: 20px 0;
+        }
+        
+        .titulo-secao {
+            margin-bottom: 20px;
+            color: var(--cor-destaque);
+            font-weight: 700;
+            font-size: 1.4rem;
+            text-align: center;
+            position: relative;
+            padding-bottom: 10px;
+        }
+        
+        .titulo-secao::after {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 3px;
+            background-color: var(--cor-primaria);
+            border-radius: 3px;
+        }
+        
+        .grade-categorias {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+        
+        .categoria {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+            border: 1px solid var(--cor-borda);
+        }
+        
+        .categoria:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+        }
+        
+        .icone-categoria {
+            font-size: 2.2rem;
+            margin-bottom: 12px;
+        }
+        
+        .categoria h3 {
+            color: var(--cor-destaque);
+            font-size: 1rem;
+        }
+        
+        /* Receitas em destaque */
+        .destaques {
+            padding: 20px 0 80px 0;
+        }
+        
+        .grade-receitas {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 25px;
+        }
+        
+        .receita {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .receita:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 25px rgba(0, 0, 0, 0.15);
+        }
+        
+        .receita-imagem {
+            height: 170px;
+            background: linear-gradient(135deg, var(--cor-primaria) 0%, var(--cor-secundaria) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 2.5rem;
+        }
+        
+        .receita-info {
+            padding: 20px;
+        }
+        
+        .receita-titulo {
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+            color: var(--cor-destaque);
+        }
+        
+        .receita-meta {
+            display: flex;
+            justify-content: space-between;
+            color: var(--cor-texto);
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--cor-borda);
+        }
+        
+        .btn {
+            display: inline-block;
+            background-color: var(--cor-destaque);
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            text-decoration: none;
+            font-weight: 700;
+            transition: all 0.3s ease;
+            width: 100%;
+            text-align: center;
+        }
+        
+        .btn:hover {
+            background-color: var(--cor-primaria);
+            transform: scale(1.03);
+        }
+        
+        /* Modal de receita */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            overflow-y: auto;
+        }
+        
+        .modal-conteudo {
+            background-color: white;
+            margin: 20px auto;
+            padding: 25px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+        
+        .fechar-modal {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 1.8rem;
+            cursor: pointer;
+            background: none;
+            border: none;
+            color: var(--cor-destaque);
+        }
+        
+        .modal-titulo {
+            margin-bottom: 20px;
+            color: var(--cor-destaque);
+            font-size: 1.6rem;
+            text-align: center;
+            padding-right: 30px;
+        }
+        
+        .modal-imagem {
+            height: 200px;
+            background: linear-gradient(135deg, var(--cor-primaria) 0%, var(--cor-secundaria) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 3.5rem;
+            margin-bottom: 20px;
+            border-radius: 15px;
+        }
+        
+        .modal-subtitulo {
+            color: var(--cor-primaria);
+            margin: 20px 0 10px 0;
+            font-size: 1.2rem;
+            border-bottom: 2px solid var(--cor-borda);
+            padding-bottom: 5px;
+        }
+        
+        .ingredientes-lista, .instrucoes-lista {
+            margin-left: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .ingredientes-lista li, .instrucoes-lista li {
+            margin-bottom: 10px;
+            padding-left: 5px;
+        }
+        
+        .ingredientes-lista li {
+            list-style-type: "🥄 ";
+        }
+        
+        .instrucoes-lista li {
+            list-style-type: "👩‍🍳 ";
+        }
+        
+        /* Navegação inferior */
+        .nav-inferior {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            max-width: 420px;
+            background-color: white;
+            display: flex;
+            justify-content: space-around;
+            padding: 15px 0;
+            box-shadow: 0 -4px 15px rgba(0, 0, 0, 0.1);
+            border-radius: 20px 20px 0 0;
+            z-index: 99;
+        }
+        
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-decoration: none;
+            color: #aaa;
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-item.ativo {
+            color: var(--cor-destaque);
+        }
+        
+        .nav-icone {
+            font-size: 1.4rem;
+            margin-bottom: 5px;
+        }
+        
+        /* Espaço para a navegação inferior */
+        .conteudo-principal {
+            padding-bottom: 80px;
+        }
+        
+        /* Responsividade */
+        @media (max-width: 360px) {
+            .grade-categorias {
+                grid-template-columns: 1fr;
+            }
+            
+            .app-title {
+                font-size: 1.4rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Cabeçalho do App -->
+    <header class="app-header">
+        <div class="container">
+            <h1 class="app-title">Sweet Chef</h1>
+        </div>
+    </header>
+    
+    <div class="conteudo-principal">
+        <!-- Barra de Pesquisa -->
+        <section class="barra-pesquisa">
+            <div class="container">
+                <input type="text" class="campo-pesquisa" placeholder="Buscar receitas...">
+            </div>
+        </section>
+        
+        <!-- Categorias -->
+        <section class="categorias">
+            <div class="container">
+                <h2 class="titulo-secao">Categorias</h2>
+                <div class="grade-categorias">
+                    <div class="categoria">
+                        <div class="icone-categoria">🍳</div>
+                        <h3>Café da Manhã</h3>
+                    </div>
+                    <div class="categoria">
+                        <div class="icone-categoria">🍲</div>
+                        <h3>Pratos Principais</h3>
+                    </div>
+                    <div class="categoria">
+                        <div class="icone-categoria">🥗</div>
+                        <h3>Saladas</h3>
+                    </div>
+                    <div class="categoria">
+                        <div class="icone-categoria">🍰</div>
+                        <h3>Sobremesas</h3>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Receitas em Destaque -->
+        <section class="destaques">
+            <div class="container">
+                <h2 class="titulo-secao">Receitas em Destaque</h2>
+                <div class="grade-receitas">
+                    <!-- Receita 1 -->
+                    <div class="receita">
+                        <div class="receita-imagem">🍝</div>
+                        <div class="receita-info">
+                            <h3 class="receita-titulo">Espaguete à Carbonara</h3>
+                            <div class="receita-meta">
+                                <span>⏱ 25 min</span>
+                                <span>🍽 4 porções</span>
+                            </div>
+                            <button class="btn ver-receita" data-id="1">Ver Receita</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Receita 2 -->
+                    <div class="receita">
+                        <div class="receita-imagem">🍗</div>
+                        <div class="receita-info">
+                            <h3 class="receita-titulo">Frango Grelhado</h3>
+                            <div class="receita-meta">
+                                <span>⏱ 35 min</span>
+                                <span>🍽 3 porções</span>
+                            </div>
+                            <button class="btn ver-receita" data-id="2">Ver Receita</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Receita 3 -->
+                    <div class="receita">
+                        <div class="receita-imagem">🍫</div>
+                        <div class="receita-info">
+                            <h3 class="receita-titulo">Brownie de Chocolate</h3>
+                            <div class="receita-meta">
+                                <span>⏱ 45 min</span>
+                                <span>🍽 8 porções</span>
+                            </div>
+                            <button class="btn ver-receita" data-id="3">Ver Receita</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+    
+    <!-- Navegação Inferior -->
+    <nav class="nav-inferior">
+        <a href="#" class="nav-item ativo">
+            <span class="nav-icone">🏠</span>
+            <span>Início</span>
+        </a>
+        <a href="#" class="nav-item">
+            <span class="nav-icone">🔍</span>
+            <span>Buscar</span>
+        </a>
+        <a href="#" class="nav-item">
+            <span class="nav-icone">❤️</span>
+            <span>Favoritos</span>
+        </a>
+        <a href="#" class="nav-item">
+            <span class="nav-icone">👤</span>
+            <span>Perfil</span>
+        </a>
+    </nav>
+    
+    <!-- Modal de Receita -->
+    <div class="modal" id="modal-receita">
+        <div class="modal-conteudo">
+            <button class="fechar-modal" id="fechar-modal">×</button>
+            <h2 class="modal-titulo" id="modal-titulo">Espaguete à Carbonara</h2>
+            <div class="modal-imagem" id="modal-imagem">🍝</div>
+            
+            <h3 class="modal-subtitulo">Ingredientes</h3>
+            <ul class="ingredientes-lista" id="ingredientes-lista">
+                <!-- Ingredientes serão preenchidos via JavaScript -->
+            </ul>
+            
+            <h3 class="modal-subtitulo">Modo de Preparo</h3>
+            <ol class="instrucoes-lista" id="instrucoes-lista">
+                <!-- Instruções serão preenchidas via JavaScript -->
+            </ol>
+            
+            <button class="btn" id="favoritar">❤️ Adicionar aos Favoritos</button>
+        </div>
+    </div>
+
+    <script>
+        // Dados das receitas
+        const receitas = {
+            1: {
+                titulo: "Espaguete à Carbonara",
+                imagem: "🍝",
+                ingredientes: [
+                    "400g de espaguete",
+                    "200g de bacon em cubos",
+                    "4 ovos",
+                    "100g de queijo parmesão ralado",
+                    "Pimenta preta a gosto",
+                    "Sal a gosto"
+                ],
+                instrucoes: [
+                    "Cozinhe o espaguete em água salgada até ficar al dente.",
+                    "Enquanto isso, frite o bacon em uma panela até ficar crocante.",
+                    "Em uma tigela, bata os ovos com o queijo parmesão e pimenta.",
+                    "Escorra a massa e misture com o bacon ainda quente.",
+                    "Adicione a mistura de ovos e mexa rapidamente para não coagular.",
+                    "Sirva imediatamente com mais queijo parmesão por cima."
+                ]
+            },
+            2: {
+                titulo: "Frango Grelhado",
+                imagem: "🍗",
+                ingredientes: [
+                    "4 filés de frango",
+                    "2 colheres de sopa de azeite",
+                    "Suco de 1 limão",
+                    "2 dentes de alho picados",
+                    "1 colher de chá de paprika",
+                    "Sal e pimenta a gosto"
+                ],
+                instrucoes: [
+                    "Tempere o frango com alho, suco de limão, paprika, sal e pimenta.",
+                    "Deixe marinar por pelo menos 30 minutos.",
+                    "Aqueça uma grelha ou frigideira com azeite.",
+                    "Grelhe o frango por 6-7 minutos de cada lado até dourar.",
+                    "Verifique se o interior está completamente cozido.",
+                    "Deixe descansar por 5 minutos antes de servir."
+                ]
+            },
+            3: {
+                titulo: "Brownie de Chocolate",
+                imagem: "🍫",
+                ingredientes: [
+                    "200g de chocolate meio amargo",
+                    "150g de manteiga",
+                    "3 ovos",
+                    "1 xícara de açúcar",
+                    "1/2 xícara de farinha de trigo",
+                    "1/2 xícara de cacau em pó",
+                    "1 pitada de sal"
+                ],
+                instrucoes: [
+                    "Derreta o chocolate com a manteiga em banho-maria.",
+                    "Bata os ovos com o açúcar até obter um creme claro.",
+                    "Misture o chocolate derretido à mistura de ovos.",
+                    "Adicione a farinha, o cacau e o sal, mexendo delicadamente.",
+                    "Despeje em uma forma quadrada untada e enfarinhada.",
+                    "Asse em forno preaquecido a 180°C por 25-30 minutos.",
+                    "Deixe esfriar antes de cortar em quadrados."
+                ]
+            }
+        };
+        
+        // Elementos do DOM
+        const modal = document.getElementById('modal-receita');
+        const fecharModalBtn = document.getElementById('fechar-modal');
+        const modalTitulo = document.getElementById('modal-titulo');
+        const modalImagem = document.getElementById('modal-imagem');
+        const ingredientesLista = document.getElementById('ingredientes-lista');
+        const instrucoesLista = document.getElementById('instrucoes-lista');
+        const favoritarBtn = document.getElementById('favoritar');
+        const botoesVerReceita = document.querySelectorAll('.ver-receita');
+        const campoPesquisa = document.querySelector('.campo-pesquisa');
+        
+        // Abrir modal com a receita
+        botoesVerReceita.forEach(botao => {
+            botao.addEventListener('click', () => {
+                const id = botao.getAttribute('data-id');
+                abrirReceita(id);
+            });
+        });
+        
+        // Fechar modal
+        fecharModalBtn.addEventListener('click', fecharModal);
+        
+        function fecharModal() {
+            modal.style.display = 'none';
+        }
+        
+        // Abrir receita
+        function abrirReceita(id) {
+            const receita = receitas[id];
+            
+            if (!receita) return;
+            
+            // Preencher modal com os dados da receita
+            modalTitulo.textContent = receita.titulo;
+            modalImagem.textContent = receita.imagem;
+            
+            // Preencher ingredientes
+            ingredientesLista.innerHTML = '';
+            receita.ingredientes.forEach(ingrediente => {
+                const li = document.createElement('li');
+                li.textContent = ingrediente;
+                ingredientesLista.appendChild(li);
+            });
+            
+            // Preencher instruções
+            instrucoesLista.innerHTML = '';
+            receita.instrucoes.forEach(instrucao => {
+                const li = document.createElement('li');
+                li.textContent = instrucao;
+                instrucoesLista.appendChild(li);
+            });
+            
+            // Mostrar modal
+            modal.style.display = 'block';
+        }
+        
+        // Favoritar receita
+        favoritarBtn.addEventListener('click', function() {
+            const titulo = modalTitulo.textContent;
+            this.textContent = this.textContent.includes('✓') 
+                ? '❤️ Adicionar aos Favoritos' 
+                : '✓ Adicionado aos Favoritos';
+            
+            alert(`Receita "${titulo}" ${this.textContent.includes('✓') ? 'adicionada' : 'removida'} dos favoritos!`);
+        });
+        
+        // Fechar modal ao clicar fora dele
+        window.addEventListener('click', function(event) {
+            if (event.target === modal) {
+                fecharModal();
+            }
+        });
+        
+        // Busca de receitas
+        campoPesquisa.addEventListener('keyup', function() {
+            const termo = this.value.toLowerCase();
+            
+            document.querySelectorAll('.receita').forEach(receita => {
+                const titulo = receita.querySelector('.receita-titulo').textContent.toLowerCase();
+                receita.style.display = titulo.includes(termo) ? 'block' : 'none';
+            });
+        });
+        
+        // Navegação inferior
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', function(e) {
+                e.preventDefault();
+                document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('ativo'));
+                this.classList.add('ativo');
+            });
+        });
+    </script>
+</body>
+</html>
